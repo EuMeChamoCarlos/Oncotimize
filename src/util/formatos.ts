@@ -18,6 +18,24 @@ export function formatarData(iso: string): string {
 /** LocalDateTime da API (sem fuso) lido como horário local. */
 export const formatarDataHora = (iso: string) => DATA_HORA.format(new Date(iso))
 
+// Datas ISO tratadas em UTC: o fuso não troca o dia.
+export const paraData = (iso: string) => {
+  const [a, m, d] = iso.split('-').map(Number)
+  return new Date(Date.UTC(a, m - 1, d))
+}
+export const paraIso = (data: Date) => data.toISOString().slice(0, 10)
+export const somarDias = (iso: string, dias: number) => {
+  const data = paraData(iso)
+  data.setUTCDate(data.getUTCDate() + dias)
+  return paraIso(data)
+}
+
+/** Domingo a sábado da semana do dia. */
+export function semanaDe(iso: string): string[] {
+  const domingo = somarDias(iso, -paraData(iso).getUTCDay())
+  return Array.from({ length: 7 }, (_, i) => somarDias(domingo, i))
+}
+
 export function hojeIso(): string {
   const hoje = new Date()
   const doisDigitos = (n: number) => String(n).padStart(2, '0')

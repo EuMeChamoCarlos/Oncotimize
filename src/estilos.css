@@ -989,6 +989,105 @@ textarea {
   color: var(--destaque);
 }
 
+/* ---------- Início (painel da agenda) ---------- */
+
+.inicio-ate {
+  color: var(--tinta-suave);
+}
+
+.inicio-blocos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--e-4);
+}
+
+.inicio-bloco {
+  padding: var(--e-4);
+  border: 1px solid var(--aco);
+  border-radius: var(--raio);
+  background: var(--branco);
+}
+
+.inicio-bloco h2 {
+  margin: 0 0 var(--e-3);
+  font-size: var(--t-base);
+}
+
+.inicio-bloco h2 span {
+  font-weight: 400;
+  color: var(--tinta-suave);
+}
+
+.grafico-semanas {
+  display: flex;
+  gap: var(--e-2);
+  height: 10rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grafico-semanas li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-1);
+  min-width: 0;
+}
+
+.grafico-area {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  width: 100%;
+}
+
+.grafico-barra {
+  width: 100%;
+  border-radius: var(--raio-pequeno) var(--raio-pequeno) 0 0;
+  background: var(--destaque);
+}
+
+.grafico-valor,
+.grafico-rotulo {
+  font-size: 0.75rem;
+  color: var(--tinta-suave);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pendencias {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pendencias li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--e-3);
+  padding-block: var(--e-2);
+  border-bottom: 1px solid var(--aco);
+}
+
+.pendencias li:last-child {
+  border-bottom: 0;
+}
+
+.pendencias span {
+  grid-column: 1;
+  font-size: var(--t-pequeno);
+  color: var(--tinta-suave);
+}
+
+.pendencias strong {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .filtro-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1241,6 +1340,11 @@ textarea {
 @media (max-width: 760px) {
   /* login */
   .acesso {
+    grid-template-columns: 1fr;
+  }
+
+  /* início: gráfico e pendências um embaixo do outro */
+  .inicio-blocos {
     grid-template-columns: 1fr;
   }
 

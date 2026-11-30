@@ -5,6 +5,7 @@ import { aplicarTema, lerPreferencia, salvarPreferencia, type PreferenciaTema } 
 
 // Agrupadas por quem usa cada tela no fluxo da LMECC.
 const GRUPOS = [
+  { setor: 'Visão geral', telas: [{ caminho: '/', rotulo: 'Início' }] },
   { setor: 'Farmácia', telas: [{ caminho: '/plano-do-dia', rotulo: 'Plano do dia' }] },
   { setor: 'Enfermagem', telas: [{ caminho: '/agenda', rotulo: 'Agenda' }] },
   {
@@ -45,7 +46,10 @@ export default function Layout() {
               <ul aria-labelledby={`setor-${grupo.setor}`}>
                 {grupo.telas.map((tela) => (
                   <li key={tela.caminho}>
-                    <NavLink to={tela.caminho}>{tela.rotulo}</NavLink>
+                    {/* end: o "/" só fica ativo no próprio Início, não em todas as rotas */}
+                    <NavLink to={tela.caminho} end={tela.caminho === '/'}>
+                      {tela.rotulo}
+                    </NavLink>
                   </li>
                 ))}
               </ul>

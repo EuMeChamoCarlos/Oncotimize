@@ -17,10 +17,11 @@ export async function listarPrescricoesDoDiaTodas(data: string): Promise<Prescri
   return pagina.content
 }
 
-/** Mais recentes primeiro; uma página de 100 basta para a demonstração. */
-export async function listarSugestoes(status: StatusSugestao): Promise<SugestaoRemarcacao[]> {
+/** Mais recentes primeiro; uma página de 100 basta para a agenda. O painel inicial pede mais (todas do ano). */
+export async function listarSugestoes(status: StatusSugestao, tamanho = 100): Promise<SugestaoRemarcacao[]> {
+  // ponytail: uma página só; acima de `tamanho` sugestões o painel subconta. Rota de resumo na API se crescer.
   const pagina = await requisitar<Pagina<SugestaoRemarcacao>>(
-    `/api/agenda/sugestoes?${parametros({ status, size: '100', sort: 'geradaEm,desc' })}`,
+    `/api/agenda/sugestoes?${parametros({ status, size: String(tamanho), sort: 'geradaEm,desc' })}`,
   )
   return pagina.content
 }

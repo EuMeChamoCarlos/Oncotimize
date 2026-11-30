@@ -20,8 +20,9 @@ para o `MEMORIA.md` da API. Ao fim, atualizar a data de "Última atualização".
 
 ## Escopo
 
-Telas que demonstram o trabalho na defesa: login, plano do dia (farmácia), agenda (sugestões e não apto) e consultas
-só de leitura (protocolos, aplicações, prescrições). **Fora:** cadastros, relatórios, painéis, administração de
+Telas que demonstram o trabalho na defesa: login, início (painel da agenda, pedido pelo Prof. Gadelha e aceito pelo
+autor em 2026-11-30, só com dados da agenda), plano do dia (farmácia), agenda (sugestões e não apto) e consultas só
+de leitura (protocolos, aplicações, prescrições). **Fora:** cadastros, relatórios, outros painéis, administração de
 usuários. Não acrescentar telas fora dessa lista sem o autor pedir.
 
 ## Regras

@@ -15,7 +15,7 @@ import type { AplicacaoDoDia, Medicamento, Prescricao, SugestaoRemarcacao } from
 import { useAuth } from '../auth/AuthContext'
 import CampoCalendario from '../componentes/CampoCalendario'
 import Dialogo from '../componentes/Dialogo'
-import { formatarData, formatarMg, formatarMoeda, hojeIso } from '../util/formatos'
+import { formatarData, formatarMg, formatarMoeda, hojeIso, paraData, paraIso, semanaDe, somarDias } from '../util/formatos'
 
 /** Uma linha da agenda: a aplicação do dia (com a prescrição dela, se já existe) ou um paciente que saiu do dia. */
 interface Paciente {
@@ -37,26 +37,9 @@ interface Mensagem {
 
 const mensagemDe = (erro: unknown) => (erro instanceof Error ? erro.message : 'Algo deu errado. Tente de novo.')
 
-// Datas ISO tratadas em UTC: o fuso não troca o dia.
-const paraData = (iso: string) => {
-  const [a, m, d] = iso.split('-').map(Number)
-  return new Date(Date.UTC(a, m - 1, d))
-}
-const paraIso = (data: Date) => data.toISOString().slice(0, 10)
-const somarDias = (iso: string, dias: number) => {
-  const data = paraData(iso)
-  data.setUTCDate(data.getUTCDate() + dias)
-  return paraIso(data)
-}
 const DIA_SEMANA = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', timeZone: 'UTC' })
 const DIA_LONGO = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' })
 const diaCurto = (iso: string) => `${DIA_SEMANA.format(paraData(iso)).replace('.', '')} ${formatarData(iso).slice(0, 5)}`
-
-/** Domingo a sábado da semana do dia. */
-function semanaDe(iso: string): string[] {
-  const domingo = somarDias(iso, -paraData(iso).getUTCDay())
-  return Array.from({ length: 7 }, (_, i) => somarDias(domingo, i))
-}
 
 const itensDe = (prescricoes: Prescricao[]) => prescricoes.map((p) => ({ medicamentoId: p.medicamentoId, doseMg: p.doseMg }))
 
@@ -318,7 +301,7 @@ export default function Agenda() {
 
   return (
     <section className="pagina agenda">
-      <title>Agenda – Oncotimize</title>
+      <title>Agenda – Agenda de Quimioterapia</title>
       <div className="agenda-topo">
         <h1>Agenda</h1>
         <div className="agenda-dia">

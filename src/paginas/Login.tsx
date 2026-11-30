@@ -32,16 +32,16 @@ export default function Login() {
 
   return (
     <main className="acesso">
-      <title>Entrar – Oncotimize</title>
+      <title>Entrar – Agenda de Quimioterapia</title>
       <section className="acesso-painel" aria-labelledby="acesso-marca">
         <p className="acesso-marca" id="acesso-marca">
-          Oncotimize
+          Agenda de Quimioterapia
         </p>
-        <p className="acesso-lema">Abertura de frascos e agenda da farmácia de quimioterapia da LMECC.</p>
+        <p className="acesso-lema">Agenda das aplicações de quimioterapia da LMECC.</p>
         <FrascoDividido />
         <p className="acesso-legenda">
-          Um frasco de 1.000 mg atende três doses. O Oncotimize escolhe quais frascos abrir no dia, pelo menor custo, e
-          divide cada um entre os pacientes do mesmo medicamento.
+          Um frasco de 1.000 mg atende três doses quando os pacientes do mesmo medicamento são atendidos no mesmo
+          dia. A agenda sugere as datas que reúnem esses pacientes.
         </p>
       </section>
 

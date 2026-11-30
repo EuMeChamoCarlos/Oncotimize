@@ -47,7 +47,7 @@ export default function Protocolos() {
 
   return (
     <section className="pagina">
-      <title>Protocolos – Oncotimize</title>
+      <title>Protocolos – Agenda de Quimioterapia</title>
       <h1>Protocolos</h1>
 
       <form className="filtros" onSubmit={(e) => e.preventDefault()}>

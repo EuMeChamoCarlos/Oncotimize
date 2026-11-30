@@ -130,7 +130,7 @@ export default function PlanoDoDia() {
 
   return (
     <section className="pagina plano">
-      <title>Plano do dia – Oncotimize</title>
+      <title>Plano do dia – Agenda de Quimioterapia</title>
       <div className="agenda-topo">
         <h1>Plano do dia</h1>
         <div className="agenda-dia">

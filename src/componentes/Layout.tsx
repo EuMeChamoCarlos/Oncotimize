@@ -34,7 +34,7 @@ export default function Layout() {
       <aside className="lateral">
         <p className="marca">
           <MarcaFrasco />
-          Oncotimize
+          Agenda de Quimioterapia
         </p>
         <nav aria-label="Telas">
           {GRUPOS.map((grupo) => (

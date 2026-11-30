@@ -63,7 +63,7 @@ export default function Prescricoes() {
 
   return (
     <section className="pagina">
-      <title>Prescrições – Oncotimize</title>
+      <title>Prescrições – Agenda de Quimioterapia</title>
       <h1>Prescrições</h1>
 
       <form className="filtros" onSubmit={(e) => e.preventDefault()}>

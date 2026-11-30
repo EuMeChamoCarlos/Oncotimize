@@ -318,7 +318,7 @@ export default function Agenda() {
 
   return (
     <section className="pagina agenda">
-      <title>Agenda – Oncotimize</title>
+      <title>Agenda – Agenda de Quimioterapia</title>
       <div className="agenda-topo">
         <h1>Agenda</h1>
         <div className="agenda-dia">

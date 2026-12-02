@@ -132,6 +132,9 @@ export default function Agenda() {
   const [versao, setVersao] = useState(0)
   const [mensagem, setMensagem] = useState<Mensagem | null>(null)
   const [ocupado, setOcupado] = useState(false)
+  // Última busca da semana: as sugestões que ela criou e a economia somada. As linhas saem de `pendentes`, então
+  // as já decididas somem da lista sozinhas.
+  const [resultado, setResultado] = useState<{ ids: string[]; total: number } | null>(null)
 
   // Diálogo "não apto" e nova tentativa depois de um 422 sem dia de retorno
   const [naoApto, setNaoApto] = useState<Paciente | null>(null)
@@ -191,6 +194,7 @@ export default function Agenda() {
   function irPara(novoDia: string) {
     setMensagem(null)
     setRetornoPendente(null)
+    if (semanaDe(novoDia)[0] !== semana[0]) setResultado(null)
     setBusca({ dia: novoDia }, { replace: true })
   }
 
@@ -198,6 +202,10 @@ export default function Agenda() {
 
   const nomeDe = (id: string) => medicamentos.find((m) => m.id === id)?.nome ?? 'Medicamento'
   const sugestoesDoDia = pendentes.filter((s) => s.origem === dia)
+  const daBusca = resultado
+    ? pendentes.filter((s) => resultado.ids.includes(s.id)).sort((a, b) => b.economiaEstimada - a.economiaEstimada)
+    : []
+  const decididas = resultado ? resultado.ids.length - daBusca.length : 0
   const sugestaoDe = (aplicacaoId: string | null) => pendentes.find((s) => s.aplicacaoId === aplicacaoId)
 
   // Na faixa, só o código que aparece na lista (sem o PTC…, que confundia).
@@ -268,6 +276,7 @@ export default function Agenda() {
   // Busca em todos os medicamentos de uma vez: a API planeja tudo junto (o AC não é avaliado duas vezes).
   async function procurar() {
     setMensagem(null)
+    setResultado(null)
     setRetornoPendente(null)
     if (semana[6] < hoje) {
       setMensagem({ tipo: 'aviso', texto: 'Esta semana já passou. Escolha um dia de hoje em diante.' })
@@ -278,19 +287,14 @@ export default function Agenda() {
     const inicio = semana[0] < hoje ? hoje : semana[0]
     try {
       const novas = await gerarSugestoes(inicio, semana[6])
-      const total = novas.reduce((soma, s) => soma + s.economiaEstimada, 0)
-      const uma = novas.length === 1
-      const lista = novas
-        .map((s) => `${s.codigoProtocolo} nº ${s.numero}, de ${diaCurto(s.origem)} para ${diaCurto(s.destino)}`)
-        .join('; ')
-      setMensagem(
-        novas.length === 0
-          ? { tipo: 'aviso', texto: 'Nenhuma remarcação reduz o custo nesta semana.' }
-          : {
-              tipo: 'sucesso',
-              texto: `Encontramos ${novas.length} ${uma ? 'remarcação que economiza' : 'remarcações que economizam'} ${formatarMoeda(total)} nesta semana: ${lista}. ${uma ? 'Ela aparece' : 'Cada uma aparece'} no dia de origem para aceitar ou recusar.`,
-            },
-      )
+      if (novas.length === 0) {
+        setResultado(null)
+        setMensagem({ tipo: 'aviso', texto: 'Nenhuma remarcação reduz o custo nesta semana.' })
+      } else {
+        // Já entram nas pendentes: a lista aparece inteira antes da recarga.
+        setPendentes((atuais) => [...atuais.filter((p) => !novas.some((n) => n.id === p.id)), ...novas])
+        setResultado({ ids: novas.map((s) => s.id), total: novas.reduce((soma, s) => soma + s.economiaEstimada, 0) })
+      }
     } catch (e) {
       setMensagem({ tipo: 'erro', texto: mensagemDe(e) })
     } finally {
@@ -373,24 +377,78 @@ export default function Agenda() {
       )}
       </div>
 
+      {resultado && (
+        <section className="resultado-busca" aria-label="Resultado da busca de remarcações">
+          <p className="resultado-busca-resumo">
+            <strong className="resultado-busca-valor">{formatarMoeda(resultado.total)}</strong>
+            <span>
+              de economia prevista com {resultado.ids.length}{' '}
+              {resultado.ids.length === 1 ? 'remarcação' : 'remarcações'} nesta semana
+              {decididas > 0 && ` (${decididas} já ${decididas === 1 ? 'decidida' : 'decididas'})`}
+            </span>
+          </p>
+          {daBusca.length > 0 ? (
+            <>
+              <ul className="resultado-busca-lista">
+                {daBusca.map((s) => (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      aria-current={s.origem === dia ? 'date' : undefined}
+                      onClick={() => irPara(s.origem)}
+                    >
+                      <span>
+                        {s.codigoProtocolo} nº {s.numero}
+                      </span>
+                      <span>
+                        {diaCurto(s.origem)} <span aria-hidden="true">→</span>
+                        <span className="so-leitor">para</span> {diaCurto(s.destino)}
+                      </span>
+                      <strong>{formatarMoeda(s.economiaEstimada)}</strong>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="resultado-busca-dica">Clique numa remarcação para abrir o dia de origem e aceitar ou recusar.</p>
+            </>
+          ) : (
+            <p className="resultado-busca-dica">Todas as remarcações desta busca já foram decididas.</p>
+          )}
+        </section>
+      )}
+
+      {sugestoesDoDia.length > 0 && (
+        <div className="sugestoes-cabecalho">
+          <h2>{sugestoesDoDia.length === 1 ? 'Sugestão para este dia' : `${sugestoesDoDia.length} sugestões para este dia`}</h2>
+          <p>O paciente vai para um dia em que divide frascos do mesmo medicamento com outros.</p>
+        </div>
+      )}
       {sugestoesDoDia.map((s) => (
         <div className="sugestao" key={s.id}>
-          <p>
-            {s.tipo === 'NAO_APTO' ? (
-              <>
-                <strong>{codigoDe(s)}</strong> não está apto{s.motivoRemarcacao ? ` (${s.motivoRemarcacao.toLowerCase()})` : ''}.
-                Volta sugerida: <strong>{DIA_LONGO.format(paraData(s.destino)).replace(/\/\d{4}$/, '')}</strong>.
-              </>
-            ) : (
-              <>
-                Mover <strong>{codigoDe(s)}</strong> para <strong>{DIA_LONGO.format(paraData(s.destino)).replace(/\/\d{4}$/, '')}</strong>,
-                junto com pacientes do mesmo medicamento.
-              </>
-            )}{' '}
-            {s.economiaEstimada > 0.005
-              ? `Nesse dia ele divide frascos com outros pacientes: economia de ${formatarMoeda(s.economiaEstimada)}.`
-              : 'É o primeiro dia possível; não há outros pacientes do mesmo medicamento para dividir frasco.'}
-          </p>
+          <div className="sugestao-texto">
+            <p>
+              <strong>{codigoDe(s)}</strong>
+              {s.tipo === 'NAO_APTO' && (
+                <span className="sugestao-motivo">
+                  {' '}
+                  · não apto{s.motivoRemarcacao ? ` (${s.motivoRemarcacao.toLowerCase()})` : ''}
+                </span>
+              )}
+            </p>
+            <p className="sugestao-datas">
+              {s.tipo === 'NAO_APTO' ? 'Volta sugerida: ' : ''}
+              {diaCurto(s.origem)} <span aria-hidden="true">→</span>
+              <span className="so-leitor">para</span> <strong>{diaCurto(s.destino)}</strong>
+            </p>
+          </div>
+          {s.economiaEstimada > 0.005 ? (
+            <p className="sugestao-economia">
+              <span>economia</span>
+              <strong>{formatarMoeda(s.economiaEstimada)}</strong>
+            </p>
+          ) : (
+            <p className="sugestao-economia sugestao-sem-economia">primeiro dia possível, sem frasco para dividir</p>
+          )}
           {ehAdmin && (
             <div className="acoes-linha">
               <button type="button" className="botao-principal botao-pequeno" disabled={ocupado} onClick={() => decidir(s, 'aceitar')}>

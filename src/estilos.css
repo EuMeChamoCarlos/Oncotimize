@@ -900,23 +900,121 @@ textarea {
   color: var(--petroleo-texto);
 }
 
-/* Sugestão de remarcação: cartão âmbar com borda inteira (era uma faixa lateral). */
-.sugestao {
+/* Resultado da busca da semana: o total em destaque e uma linha curta por remarcação (abre o dia de origem). */
+.resultado-busca {
+  margin-bottom: var(--e-5);
+  padding: var(--e-4);
+  border: 1px solid var(--ok);
+  border-radius: var(--raio);
+  background: var(--ok-fundo);
+  color: var(--ok);
+}
+
+.resultado-busca-resumo {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--e-1) var(--e-3);
+}
+
+.resultado-busca-valor {
+  font-size: var(--t-g);
+  line-height: 1.1;
+}
+
+.resultado-busca-lista {
+  margin: var(--e-3) 0 var(--e-2);
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ok);
+}
+
+.resultado-busca-lista button {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--e-3) var(--e-4);
+  gap: var(--e-3);
+  width: 100%;
+  min-height: 2.25rem;
+  padding: var(--e-1) var(--e-2);
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ok) 30%, transparent);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.resultado-busca-lista button:hover,
+.resultado-busca-lista button[aria-current='date'] {
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+}
+
+.resultado-busca-lista button[aria-current='date'] span:first-child {
+  font-weight: 700;
+}
+
+.resultado-busca-lista strong {
+  text-align: right;
+}
+
+.resultado-busca-dica {
+  font-size: var(--t-pequeno);
+}
+
+/* Sugestões do dia: a explicação aparece uma vez, no cabeçalho; cada cartão só tem o que decide. */
+.sugestoes-cabecalho {
   margin-bottom: var(--e-3);
-  padding: var(--e-4);
+}
+
+.sugestoes-cabecalho h2 {
+  font-size: var(--t-m);
+}
+
+.sugestoes-cabecalho p {
+  color: var(--tinta-suave);
+  font-size: var(--t-pequeno);
+}
+
+/* Sugestão de remarcação: cartão âmbar com borda inteira (era uma faixa lateral). */
+.sugestao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--e-3) var(--e-5);
+  margin-bottom: var(--e-3);
+  padding: var(--e-3) var(--e-4);
   border: 1px solid var(--ambar);
   border-radius: var(--raio);
   background: var(--ambar-fundo);
   color: var(--ambar-texto);
 }
 
-.sugestao p {
-  max-width: 60ch;
+.sugestao-motivo,
+.sugestao-datas {
+  font-size: var(--t-pequeno);
+}
+
+.sugestao-economia {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+
+.sugestao-economia span {
+  font-size: var(--t-pequeno);
+}
+
+.sugestao-economia strong {
+  font-size: var(--t-m);
+}
+
+.sugestao-sem-economia {
+  max-width: 16ch;
+  font-size: var(--t-pequeno);
+  text-align: right;
 }
 
 .pacientes {
@@ -1474,6 +1572,31 @@ textarea {
 
   .agenda-buscar .botao-principal {
     flex: 1 1 100%;
+  }
+
+  /* Cartão de sugestão no celular: texto e economia na primeira linha, botões embaixo. */
+  .sugestao {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .sugestao .acoes-linha {
+    grid-column: 1 / -1;
+  }
+
+  .resultado-busca-lista button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+
+  .resultado-busca-lista button span:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: var(--t-pequeno);
+  }
+
+  .resultado-busca-lista strong {
+    grid-row: 1 / 3;
+    grid-column: 2;
   }
 
   .semana-dia > span {

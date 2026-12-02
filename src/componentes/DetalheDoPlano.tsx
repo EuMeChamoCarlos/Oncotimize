@@ -241,9 +241,16 @@ export default function DetalheDoPlano({ medicamento, data, modeloAtivo, onMudou
                     </>
                   )}
                   <p>
-                    {formatarMoeda(plano.custoOtimizado)} em vez de {formatarMoeda(plano.custoSemCompartilhamento)}, um frasco
-                    por paciente
+                    {formatarMoeda(plano.custoOtimizado)} em vez de {formatarMoeda(plano.custoSemCompartilhamento)}, com
+                    frascos separados por paciente
                   </p>
+                  {/* O Gê cobra a fração usada: sem esta nota, "abrir 3 frascos" e o custo não fecham na conta. */}
+                  {plano.modelo === 'ge' && plano.desperdicioMg > 0 && (
+                    <p>
+                      Pelo modelo de Gê, o custo conta só a parte usada de cada frasco: os {formatarMg(plano.desperdicioMg)}{' '}
+                      de sobra não entram.
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

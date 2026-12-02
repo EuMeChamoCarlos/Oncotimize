@@ -1186,6 +1186,11 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 
+/* Modelo de otimização ativo na API, entre o resumo do dia e os filtros. */
+.plano-modelo {
+  margin: calc(-1 * var(--e-2)) 0 var(--e-4);
+}
+
 .filtro-chips {
   display: flex;
   flex-wrap: wrap;

@@ -58,6 +58,8 @@ export interface Otimizacao {
   medicamentoId: string
   data: string
   status: StatusOtimizacao
+  /** Modelo que calculou o plano: "ge" ou "silva" (oncotimize.otimizacao.modelo na API); null nos planos antigos. */
+  modelo: string | null
   confirmadaEm: string | null
   recusadaEm: string | null
   recusadaPor: string | null

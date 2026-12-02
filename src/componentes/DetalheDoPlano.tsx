@@ -5,7 +5,7 @@ import type { Frasco, Medicamento, Otimizacao, Prescricao } from '../api/tipos'
 import { useAuth } from '../auth/AuthContext'
 import Dialogo from './Dialogo'
 import FrascoDoPlano, { type ParteDoFrasco } from './FrascoDoPlano'
-import { formatarData, formatarDataHora, formatarMg, formatarMoeda } from '../util/formatos'
+import { formatarData, formatarDataHora, formatarMg, formatarMoeda, nomeDoModelo } from '../util/formatos'
 
 interface DadosDoDia {
   prescricoes: Prescricao[]
@@ -18,6 +18,8 @@ type Acao = 'gerar' | 'confirmar' | 'recusar'
 interface Props {
   medicamento: Medicamento
   data: string
+  /** Modelo ativo na API (null = desconhecido). Plano não confirmado de outro modelo fica de lado: gera-se de novo. */
+  modeloAtivo: string | null
   /** Depois de gerar, confirmar ou recusar: o painel recarrega o resumo e os cartões. */
   onMudou(): void
 }
@@ -38,7 +40,7 @@ export const CORES = [
 const mensagemDe = (erro: unknown) => (erro instanceof Error ? erro.message : 'Algo deu errado. Tente de novo.')
 
 /** Detalhe de um medicamento no dia (aberto dentro do cartão do painel): prescrições, frascos e as ações. */
-export default function DetalheDoPlano({ medicamento, data, onMudou }: Props) {
+export default function DetalheDoPlano({ medicamento, data, modeloAtivo, onMudou }: Props) {
   const { ehAdmin } = useAuth()
   const medicamentoId = medicamento.id
   // Resposta de uma ação só vale se o cartão ainda está no mesmo medicamento e dia.
@@ -103,7 +105,11 @@ export default function DetalheDoPlano({ medicamento, data, onMudou }: Props) {
     }
   }
 
-  const plano = dia ? (dia.planos.find((p) => p.status === 'CONFIRMADA') ?? dia.planos[0] ?? null) : null
+  const doOutroModelo = (p: Otimizacao) => p.status !== 'CONFIRMADA' && !!modeloAtivo && p.modelo !== modeloAtivo
+  const validos = dia?.planos.filter((p) => !doOutroModelo(p)) ?? []
+  // O aviso fala do plano que esperava confirmação; um recusado de outro modelo só sai de cena.
+  const deixadoDeLado = dia?.planos.find((p) => p.status === 'CONCLUIDA' && doOutroModelo(p)) ?? null
+  const plano = dia ? (validos.find((p) => p.status === 'CONFIRMADA') ?? validos[0] ?? null) : null
   const aptas = dia?.prescricoes.filter((p) => p.status === 'APTO') ?? []
   // A lista e o solver usam o mesmo dia de preparo (API, lacuna (c) resolvida). Um código só no plano é de um plano
   // gerado antes de a aplicação sair deste dia (remarcação): entra na tabela como linha extra, com aviso.
@@ -160,6 +166,13 @@ export default function DetalheDoPlano({ medicamento, data, onMudou }: Props) {
       {dia && (
         <>
           {plano && <SituacaoDoPlano plano={plano} />}
+
+          {!plano && deixadoDeLado && modeloAtivo && (
+            <p className="mensagem mensagem-aviso" role="status">
+              Há um plano não confirmado calculado com {nomeDoModelo(deixadoDeLado.modelo)}. O modelo agora é{' '}
+              {nomeDoModelo(modeloAtivo)}: gere o plano de novo para confirmar o preparo.
+            </p>
+          )}
 
           {plano?.status === 'CONCLUIDA' && naoAptosNoPlano.length > 0 && (
             <p className="mensagem mensagem-aviso" role="status">

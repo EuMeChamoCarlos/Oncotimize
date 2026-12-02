@@ -931,7 +931,8 @@ textarea {
 
 .resultado-busca-lista button {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  /* Valor com largura fixa: cada linha é um grid próprio, e a coluna das datas precisa alinhar entre elas. */
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 8rem;
   align-items: center;
   gap: var(--e-3);
   width: 100%;

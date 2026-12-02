@@ -9,6 +9,13 @@ export const formatarMoeda = (valor: number) => MOEDA.format(valor)
 export const formatarMg = (valor: number) => `${MG.format(valor)} mg`
 export const formatarPercentual = (fracao: number) => PERCENTUAL.format(fracao)
 
+/** Nome do modelo de otimização para a tela: a API manda "ge", "silva" ou null (planos de antes dos modelos). */
+export function nomeDoModelo(modelo: string | null): string {
+  if (modelo === 'ge') return 'Gê et al. (2023)'
+  if (modelo === 'silva') return 'Silva (2026)'
+  return modelo ?? 'modelo anterior'
+}
+
 /** "2027-03-01" → "01/03/2027", sem passar por Date (evita trocar o dia pelo fuso). */
 export function formatarData(iso: string): string {
   const [ano, mes, dia] = iso.split('-')

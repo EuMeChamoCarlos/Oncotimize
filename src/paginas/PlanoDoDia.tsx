@@ -5,7 +5,7 @@ import type { Medicamento, Otimizacao, PlanoCalculado, PlanoPrevio } from '../ap
 import CampoCalendario from '../componentes/CampoCalendario'
 import DetalheDoPlano, { CORES, resumoFrascos } from '../componentes/DetalheDoPlano'
 import FrascoDoPlano from '../componentes/FrascoDoPlano'
-import { formatarData, formatarMg, formatarMoeda, formatarPercentual, hojeIso } from '../util/formatos'
+import { formatarData, formatarMg, formatarMoeda, formatarPercentual, hojeIso, nomeDoModelo } from '../util/formatos'
 
 type Situacao = 'previa' | 'aguardando' | 'confirmado' | 'recusado'
 
@@ -35,13 +35,22 @@ const ehDataValida = (iso: string) => /^\d{4}-\d{2}-\d{2}$/.test(iso) && somarDi
 const DIA_SEMANA = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', timeZone: 'UTC' })
 const diaComSemana = (iso: string) => `${DIA_SEMANA.format(new Date(`${iso}T00:00:00Z`)).replace('.', '')} ${formatarData(iso)}`
 
-/** Junta a prévia com os planos gravados: o gravado vale, a menos que tenha sido recusado. */
+/** Modelo ativo na API: o da prévia, que é sempre calculada agora. Sem prévia no dia, desconhecido. */
+const modeloDaPrevia = (previa: PlanoPrevio[]) => previa.find((p) => p.plano?.modelo)?.plano?.modelo ?? null
+
+/**
+ * Junta a prévia com os planos gravados: o gravado vale, a menos que tenha sido recusado. Plano não confirmado
+ * (aguardando ou recusado) de outro modelo fica de lado (a API trocou de modelo depois): vale a prévia do modelo ativo.
+ */
 function montarCartoes(medicamentos: Medicamento[], previa: PlanoPrevio[], planos: Otimizacao[]): Cartao[] {
+  const ativo = modeloDaPrevia(previa)
   const ids = [...new Set([...previa.map((p) => p.medicamentoId), ...planos.map((p) => p.medicamentoId)])]
   return ids.flatMap((id): Cartao[] => {
     const medicamento = medicamentos.find((m) => m.id === id)
     if (!medicamento) return []
-    const gravados = planos.filter((p) => p.medicamentoId === id) // a API manda o mais recente primeiro
+    const gravados = planos
+      .filter((p) => p.medicamentoId === id) // a API manda o mais recente primeiro
+      .filter((p) => p.status === 'CONFIRMADA' || !ativo || p.modelo === ativo)
     const vigente = gravados.find((p) => p.status === 'CONFIRMADA') ?? gravados[0]
     const daPrevia = previa.find((p) => p.medicamentoId === id)
     if (vigente && vigente.status !== 'RECUSADA') {
@@ -69,6 +78,7 @@ export default function PlanoDoDia() {
 
   const [medicamentos, setMedicamentos] = useState<Medicamento[] | null>(null)
   const [cartoes, setCartoes] = useState<Cartao[] | null>(null)
+  const [modeloAtivo, setModeloAtivo] = useState<string | null>(null)
   const [versao, setVersao] = useState(0)
   const [erro, setErro] = useState<string | null>(null)
 
@@ -85,6 +95,7 @@ export default function PlanoDoDia() {
       .then(([previa, planos]) => {
         if (!ativo) return
         setCartoes(montarCartoes(medicamentos, previa, planos))
+        setModeloAtivo(modeloDaPrevia(previa))
         setErro(null)
       })
       .catch((e) => ativo && setErro(mensagemDe(e)))
@@ -190,6 +201,7 @@ export default function PlanoDoDia() {
               <dd>{formatarMg(sobra)}</dd>
             </div>
           </dl>
+          {modeloAtivo && <p className="nota plano-modelo">Calculado com o modelo de {nomeDoModelo(modeloAtivo)}.</p>}
 
           <div className="filtro-chips" role="group" aria-label="Filtrar por medicamento">
             <button type="button" className="chip" aria-pressed={filtro.length === 0} onClick={() => alternarFiltro(null)}>
@@ -214,6 +226,7 @@ export default function PlanoDoDia() {
                 key={c.medicamento.id}
                 cartao={c}
                 data={data}
+                modeloAtivo={modeloAtivo}
                 aberto={aberto === c.medicamento.id}
                 onAlternar={() => mudar({ aberto: aberto === c.medicamento.id ? '' : c.medicamento.id })}
                 onMudou={() => setVersao((v) => v + 1)}
@@ -229,12 +242,13 @@ export default function PlanoDoDia() {
 interface PropsCartao {
   cartao: Cartao
   data: string
+  modeloAtivo: string | null
   aberto: boolean
   onAlternar(): void
   onMudou(): void
 }
 
-function CartaoDoPlano({ cartao, data, aberto, onAlternar, onMudou }: PropsCartao) {
+function CartaoDoPlano({ cartao, data, modeloAtivo, aberto, onAlternar, onMudou }: PropsCartao) {
   const { medicamento, plano, problema, situacao } = cartao
   const rotulo = ROTULO[situacao]
   const codigos = [...new Set(plano?.alocacoes.map((a) => a.codigoPrescricao) ?? [])]
@@ -254,6 +268,8 @@ function CartaoDoPlano({ cartao, data, aberto, onAlternar, onMudou }: PropsCarta
         <>
           <p className="nota">
             {codigos.length} {codigos.length === 1 ? 'paciente' : 'pacientes'} · {resumoFrascos(plano)}
+            {/* Só um plano confirmado chega aqui com outro modelo: diz qual, já que o resumo do dia mistura os dois. */}
+            {modeloAtivo && plano.modelo !== modeloAtivo && ` · ${nomeDoModelo(plano.modelo)}`}
           </p>
           <div className="frascos-mini">
             {plano.frascosAbertos.map((f) => (
@@ -285,7 +301,7 @@ function CartaoDoPlano({ cartao, data, aberto, onAlternar, onMudou }: PropsCarta
       </button>
       {aberto && (
         <div id={idDetalhe}>
-          <DetalheDoPlano medicamento={medicamento} data={data} onMudou={onMudou} />
+          <DetalheDoPlano medicamento={medicamento} data={data} modeloAtivo={modeloAtivo} onMudou={onMudou} />
         </div>
       )}
     </article>

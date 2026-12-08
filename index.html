@@ -9,7 +9,7 @@
       (function () {
         try {
           document.documentElement.dataset.tema =
-            localStorage.getItem('oncotimize.tema') === 'escuro' ? 'escuro' : 'claro';
+            localStorage.getItem('agenda.tema') === 'escuro' ? 'escuro' : 'claro';
         } catch (erro) {
           document.documentElement.dataset.tema = 'claro';
         }

@@ -8,7 +8,7 @@
 > Nome trocado (componente, rota, tela, campo) → trocar aqui. Decisão revista → substituir. Item descartado →
 > remover ou marcar. O que for do TCC ou da API vai também para a memória da API.
 >
-> Última atualização: 2026-12-01.
+> Última atualização: 2026-12-08.
 >
 > **Sem dados de pacientes aqui nem na interface.** Só códigos de protocolo e prescrição.
 
@@ -87,7 +87,7 @@ Oncotimize/
 
 ## 5. Contrato com a API, por tela
 
-Fonte da verdade: `..\oncoDoseAPI\src\main\java\br\edu\ufersa\pw\oncotimize\application\api`. Listas vêm como
+Fonte da verdade: `..\oncoDoseAPI\src\main\java\br\edu\ufersa\pw\agendaoncologica\application\api` (pacote renomeado em 08/12). Listas vêm como
 `PagedModel` (`content` + `page {size, number, totalElements, totalPages}`; `?page=&size=&sort=`). Toda escrita de
 domínio (otimizações, agenda, aplicações, prescrições, protocolos, medicamentos, frascos) exige ADMIN; as exceções são
 `POST /api/users` (público) e `DELETE /api/users/me` (qualquer autenticado), que o front não usa. Erros de negócio
@@ -190,8 +190,31 @@ Seed refeito em 2026-11-17/18 com os frascos e preços reais (R$) da farmácia d
   `PRE2027-001001..` só nessa semana, janela de ±1 dia (a busca de remarcações da semana tem o que sugerir). As semanas
   de 15/03 a 14/05 mostram as aplicações vizinhas na agenda, sem prescrição. O seed eleva o estoque para 200 frascos.
   Bom para testar o painel do plano do dia e a agenda com muitos pacientes.
-- Usuários: `admin@oncotimize.test` (ADMIN, do seed; senha no comentário do seed) e a conta do autor. O
-  `teste.front@oncotimize.test` deixou de existir com a recriação do banco.
+- Usuários: `admin@agenda.test` (ADMIN, do seed desde 08/12; senha no comentário do seed) e a conta do autor. O
+  banco local ainda tem o `admin@oncotimize.test` do seed antigo. O `teste.front@oncotimize.test` deixou de existir
+  com a recriação do banco.
+- **Figura 4 da V1.6 do artigo (08/12), agenda com a estimativa própria** (API `feature/agenda-estimativa-propria`, sem
+  commit; front sem mudança): semana 11–17/04/2027, quarta 14/04 depois de "Buscar remarcações da semana" →
+  "R$ 657,65 de economia prevista com 6 remarcações", 3 sugestões da quarta (R$ 79,89, R$ 149,70, R$ 208,13). Captura
+  pelo Chrome DevTools (viewport 1280 × 1300, escala 2), recortada na área principal:
+  `Arquivos TCC\Figura 4 - Tela da agenda, estimativa própria (2026-12-08).png`.
+- **Sem o serviço do Postgres** (ligá-lo exige administrador): dá para subir um cluster temporário com os binários
+  instalados (`initdb --auth=trust` numa pasta temporária, `pg_ctl ... -o "-p 5433 -c listen_addresses=localhost"`,
+  `createdb onco_dose`) e a API com `DB_URL=jdbc:postgresql://localhost:5433/onco_dose`; o Flyway do perfil dev cria o
+  esquema e o seed. Foi uma entrada temporária `api-temp` no `.claude/launch.json`, já removida.
+- **Repositório do projeto (08/12):** o Prof. Fábio indicou `https://github.com/fabiofcfontes/agenda-oncologica-inteligente`
+  (privado) no lugar do `Oncotimize-API`; o artigo V1.6 já cita esse. Em 08/12, a pedido do autor, foi para lá um
+  retrato sem histórico: `front/` com os arquivos rastreados deste repositório (branch `feature/ajustes-figura-ge`,
+  `53f317a`, mais este `MEMORIA.md`), `api/` e um `README.md` na raiz (commit `1b72f19`, substituído à noite pelo
+  `3cd6cb5`, sem o nome antigo e sem este `MEMORIA.md` e o `CLAUDE.md`). Ficaram de fora `.agents/skills/impeccable/`,
+  `.claude/` e `.codex/` (não rastreados). Mudanças futuras do front precisam ir também para lá.
+- **Nome antigo tirado do código (08/12, pedido do autor: "tira o que cita oncotimize no codigo"; branch
+  `feature/sem-nome-oncotimize`, a partir da `feature/ajustes-figura-ge`; commitado em 08/12 a pedido do autor, sem
+  push):** chaves do `localStorage`
+  `agenda.token` e `agenda.tema` (também no script do `index.html`), evento `agenda:sessao-expirada`, `name`
+  `agenda-oncologica-front` no `package.json` e no `package-lock.json`, comentários do `tipos.ts`. Quem estava logado
+  precisa entrar de novo, e a preferência de tema volta ao padrão. `npm run build` passou. O retrato para o repositório
+  do Fábio foi refeito sem o `MEMORIA.md` e o `CLAUDE.md` (notas de trabalho que citam o nome); ver a memória da API.
 
 ## 9. Perguntas em aberto
 

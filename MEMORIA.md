@@ -209,8 +209,9 @@ Seed refeito em 2026-11-17/18 com os frascos e preços reais (R$) da farmácia d
   `3cd6cb5`, sem o nome antigo e sem este `MEMORIA.md` e o `CLAUDE.md`). Ficaram de fora `.agents/skills/impeccable/`,
   `.claude/` e `.codex/` (não rastreados). Mudanças futuras do front precisam ir também para lá.
 - **Nome antigo tirado do código (08/12, pedido do autor: "tira o que cita oncotimize no codigo"; branch
-  `feature/sem-nome-oncotimize`, a partir da `feature/ajustes-figura-ge`; commitado em 08/12 a pedido do autor, sem
-  push):** chaves do `localStorage`
+  `feature/sem-nome-oncotimize`, a partir da `feature/ajustes-figura-ge`; commit `f2c11c8` em 08/12 a pedido do
+  autor; PR https://github.com/EuMeChamoCarlos/Oncotimize/pull/12 para o `main`, junto com o
+  https://github.com/EuMeChamoCarlos/Oncotimize-API/pull/39 da API):** chaves do `localStorage`
   `agenda.token` e `agenda.tema` (também no script do `index.html`), evento `agenda:sessao-expirada`, `name`
   `agenda-oncologica-front` no `package.json` e no `package-lock.json`, comentários do `tipos.ts`. Quem estava logado
   precisa entrar de novo, e a preferência de tema volta ao padrão. `npm run build` passou. O retrato para o repositório

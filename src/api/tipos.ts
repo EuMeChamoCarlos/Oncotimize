@@ -1,4 +1,4 @@
-// DTOs da API (fonte: oncoDoseAPI/src/main/java/br/edu/ufersa/pw/oncotimize/application/api).
+// DTOs da API (fonte: pacote br.edu.ufersa.pw.agendaoncologica.application.api).
 
 /** AuthController: POST /api/auth/login */
 export interface TokenResponse {
@@ -58,7 +58,7 @@ export interface Otimizacao {
   medicamentoId: string
   data: string
   status: StatusOtimizacao
-  /** Modelo que calculou o plano: "ge" ou "silva" (oncotimize.otimizacao.modelo na API); null nos planos antigos. */
+  /** Modelo que calculou o plano: "ge" ou "silva" (otimizacao.modelo na API); null nos planos antigos. */
   modelo: string | null
   confirmadaEm: string | null
   recusadaEm: string | null

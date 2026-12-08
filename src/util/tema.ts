@@ -1,7 +1,7 @@
 // Preferência de tema: apenas claro/escuro; sem preferência salva, o padrão é claro.
 export type PreferenciaTema = 'claro' | 'escuro'
 
-export const CHAVE_TEMA = 'oncotimize.tema'
+export const CHAVE_TEMA = 'agenda.tema'
 
 export function lerPreferencia(): PreferenciaTema {
   try {

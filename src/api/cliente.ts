@@ -3,9 +3,9 @@ import type { ProblemDetail } from './tipos'
 export const URL_API: string = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
 /** Avisado quando a API recusa um token (401): o AuthContext volta ao login. */
-export const EVENTO_SESSAO_EXPIRADA = 'oncotimize:sessao-expirada'
+export const EVENTO_SESSAO_EXPIRADA = 'agenda:sessao-expirada'
 
-export const CHAVE_TOKEN = 'oncotimize.token'
+export const CHAVE_TOKEN = 'agenda.token'
 
 // Cada aba fixa o token em memória na primeira leitura: o que outra aba gravar só chega por `recarregar()`
 // (evento `storage` no AuthContext), para o usuário exibido e o token enviado nunca divergirem.

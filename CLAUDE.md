@@ -11,7 +11,7 @@ UFERSA, prazo dezembro de 2026). A API fica em outro repositório, na mesma máq
 2. `MEMORIA.md` (deste repositório): estado do front, com as fases, as decisões de tela e o contrato com a API.
 3. `..\oncoDoseAPI\AGENTS.md`: protocolo de trabalho (triagem, branch por tarefa, validação do autor, segurança).
    Vale aqui também, trocando "Postman" por "rodar a tela localmente".
-4. Os controllers e DTOs em `..\oncoDoseAPI\src\main\java\br\edu\ufersa\pw\oncotimize\application\api` são a fonte
+4. Os controllers e DTOs em `..\oncoDoseAPI\src\main\java\br\edu\ufersa\pw\agendaoncologica\application\api` são a fonte
    da verdade do contrato. Conferir lá antes de supor um campo ou rota.
 
 **As duas memórias acompanham toda mudança, na mesma conversa** (regra do autor): informação nova, nome trocado,
